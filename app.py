@@ -123,7 +123,7 @@ def create_app(test_config=None):
                 try:
                     cur = get_db().execute(
                         "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)",
-                        (username, email, generate_password_hash(password))
+                        (username, email, generate_password_hash(password, method="pbkdf2:sha256"))
                     )
                     get_db().commit()
                     session.clear()
