@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Transactions{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">YOUR MONEY MOVEMENT</span><h1>Transactions</h1><p class="muted">Every income and expense, all in one place.</p></div><a class="button primary" href="{{ url_for('add_transaction') }}">＋ Add transaction</a></section>
+<section class="panel transaction-panel">
+{% if transactions %}<div class="table-scroll"><table><thead><tr><th>Details</th><th>Type</th><th>Category</th><th>Date</th><th class="right">Amount</th><th></th></tr></thead><tbody>
+{% for txn in transactions %}<tr><td><strong>{{ txn.description or txn.category }}</strong></td><td><span class="type-pill {{ txn.kind }}">{{ txn.kind|title }}</span></td><td><span class="category-pill">{{ txn.category }}</span></td><td>{{ txn.transaction_date }}</td><td class="right amount {{ txn.kind }}">{{ '+' if txn.kind == 'income' else '−' }}₹{{ "%.2f"|format(txn.amount) }}</td><td><div class="row-actions"><a href="{{ url_for('edit_transaction', transaction_id=txn.id) }}">Edit</a><form method="post" action="{{ url_for('delete_transaction', transaction_id=txn.id) }}" onsubmit="return confirm('Delete this transaction?');"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="delete-link" type="submit">Delete</button></form></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state"><div class="empty-icon">↗</div><h3>No transactions yet</h3><p>Start tracking by adding an income or expense.</p><a class="button primary" href="{{ url_for('add_transaction') }}">Add transaction</a></div>{% endif %}
+</section>
+{% endblock %}

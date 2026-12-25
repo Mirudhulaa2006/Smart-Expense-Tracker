@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% block title %}Overview{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>{% endblock %}
+{% block content %}
+<section class="page-heading"><div><span class="eyebrow">YOUR FINANCIAL SNAPSHOT</span><h1>Good to see you, {{ g.user.username }}.</h1><p class="muted">Here’s how your money is looking.</p></div><a class="button primary" href="{{ url_for('add_transaction') }}">＋ Add transaction</a></section>
+<section class="summary-grid">
+  <article class="summary-card"><div class="summary-top"><span>Total income</span><span class="metric-icon green">↗</span></div><strong>₹{{ "%.2f"|format(totals.income) }}</strong><small>All recorded income</small></article>
+  <article class="summary-card"><div class="summary-top"><span>Total expenses</span><span class="metric-icon coral">↘</span></div><strong>₹{{ "%.2f"|format(totals.expenses) }}</strong><small>All recorded spending</small></article>
+  <article class="summary-card balance-card"><div class="summary-top"><span>Available balance</span><span class="metric-icon violet">◎</span></div><strong>₹{{ "%.2f"|format(balance) }}</strong><small>Income minus expenses</small></article>
+</section>
+<section class="charts-grid">
+  <article class="panel"><div class="panel-heading"><div><h3>Income vs. expenses</h3><p class="muted">Monthly overview · last 6 months</p></div><span class="chart-tag">MONTHLY</span></div><div class="chart-wrap"><canvas id="monthlyChart"></canvas></div></article>
+  <article class="panel"><div class="panel-heading"><div><h3>Spending by category</h3><p class="muted">Where your money goes</p></div></div><div class="chart-wrap donut-wrap"><canvas id="categoryChart"></canvas></div><div id="categoryLegend" class="category-legend"></div></article>
+</section>
+<section class="panel recent-panel"><div class="panel-heading"><div><h3>Recent transactions</h3><p class="muted">Your latest money movements</p></div><a class="text-link" href="{{ url_for('transactions') }}">View all →</a></div>
+  {% if recent %}<div class="table-scroll"><table><thead><tr><th>Transaction</th><th>Category</th><th>Date</th><th class="right">Amount</th></tr></thead><tbody>
+  {% for txn in recent %}<tr><td><span class="txn-dot {{ txn.kind }}"></span>{{ txn.description or txn.category }}</td><td><span class="category-pill">{{ txn.category }}</span></td><td>{{ txn.transaction_date }}</td><td class="right amount {{ txn.kind }}">{{ '+' if txn.kind == 'income' else '−' }}₹{{ "%.2f"|format(txn.amount) }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><div class="empty-icon">↗</div><h3>Your story starts here</h3><p>Add your first income or expense to see your dashboard come alive.</p><a class="button primary" href="{{ url_for('add_transaction') }}">Add first transaction</a></div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const monthly = {{ monthly|map(attribute='month')|list|tojson }};
+const incomes = {{ monthly|map(attribute='income')|list|tojson }};
+const expenses = {{ monthly|map(attribute='expenses')|list|tojson }};
+const categories = {{ category|map(attribute='category')|list|tojson }};
+const categoryTotals = {{ category|map(attribute='total')|list|tojson }};
+const money = value => '₹' + Number(value).toLocaleString('en-IN', {maximumFractionDigits: 0});
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {labels: monthly, datasets: [
+    {label:'Income', data:incomes, backgroundColor:'#28a879', borderRadius:6, maxBarThickness:26},
+    {label:'Expenses', data:expenses, backgroundColor:'#f18b78', borderRadius:6, maxBarThickness:26}
+  ]},
+  options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{usePointStyle:true, boxWidth:7, padding:18}}, tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.raw)}}}, scales:{x:{grid:{display:false}},y:{beginAtZero:true, grid:{color:'#edf0f3'}, ticks:{callback:v=>money(v)}}}}
+});
+const palette = ['#7465d7','#35a985','#f2a36f','#e77f91','#6b9ed6','#b18bd2','#b5a45d','#58aeb0'];
+new Chart(document.getElementById('categoryChart'), {
+  type:'doughnut', data:{labels:categories, datasets:[{data:categoryTotals, backgroundColor:palette, borderWidth:0, hoverOffset:5}]},
+  options:{responsive:true, maintainAspectRatio:false, cutout:'70%', plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>c.label+': '+money(c.raw)}}}}
+});
+const legend = document.getElementById('categoryLegend');
+if (!categories.length) legend.innerHTML = '<p class="muted small centered">No expenses recorded yet.</p>';
+else legend.innerHTML = categories.map((name,i)=>`<div class="legend-row"><span><i style="background:${palette[i%palette.length]}"></i>${name}</span><b>${money(categoryTotals[i])}</b></div>`).join('');
+</script>
+{% endblock %}

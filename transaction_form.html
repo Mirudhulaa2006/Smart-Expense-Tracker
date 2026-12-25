@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if transaction else 'Add' }} transaction{% endblock %}
+{% block content %}
+<section class="form-page"><a class="back-link" href="{{ url_for('transactions') }}">← Back to transactions</a><div class="form-card">
+  <span class="eyebrow">{{ 'UPDATE YOUR RECORD' if transaction else 'KEEP YOUR TRACKING UP TO DATE' }}</span>
+  <h1>{{ 'Edit transaction' if transaction else 'Add a transaction' }}</h1><p class="muted">A little detail goes a long way.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Transaction type<select name="kind" required><option value="expense" {% if transaction and transaction.kind == 'expense' %}selected{% endif %}>Expense</option><option value="income" {% if transaction and transaction.kind == 'income' %}selected{% endif %}>Income</option></select></label>
+    <label>Amount (₹)<input type="number" name="amount" min="0.01" max="1000000000" step="0.01" required value="{{ transaction.amount if transaction else '' }}" placeholder="0.00"></label>
+    <label>Category<select name="category" required>{% for item in categories %}<option value="{{ item }}" {% if transaction and transaction.category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <label>Description <span class="optional">(optional)</span><input name="description" maxlength="120" value="{{ transaction.description if transaction else '' }}" placeholder="e.g. Weekly groceries"></label>
+    <label>Date<input type="date" name="transaction_date" required value="{{ transaction.transaction_date if transaction else today }}"></label>
+    <button class="button primary full" type="submit">{{ 'Save changes' if transaction else 'Save transaction' }} <span>→</span></button>
+  </form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-copy"><span class="eyebrow">YOUR MONEY, IN FOCUS</span><h1>Spend with<br><em>intention.</em></h1>
+    <p>A clearer picture of your money starts with one small habit: tracking it.</p>
+    <div class="auth-stats"><div><strong>01</strong><span>Track every rupee</span></div><div><strong>02</strong><span>Understand patterns</span></div><div><strong>03</strong><span>Build better habits</span></div></div>
+  </div>
+  <div class="auth-card"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to PennyWise</h2><p class="muted">Pick up where you left off.</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Username or email<input name="identity" required autocomplete="username" placeholder="you@example.com"></label>
+      <label>Password<input type="password" name="password" required autocomplete="current-password" placeholder="Your password"></label>
+      <button class="button primary full" type="submit">Sign in <span>→</span></button>
+    </form>
+    <p class="auth-switch">New to PennyWise? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}
